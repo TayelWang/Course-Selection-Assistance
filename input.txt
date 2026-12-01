@@ -1,2 +1,5 @@
 U|KevinWang|12345qwert
 C|KevinWang|IT1020SEF|Computer Fundamental|2026Autumn|Danni|In Progress|no
+A|KevinWang|IT1020SEF|5|16:00-17:50
+A|KevinWang|COMP1080SEF|3|9:00-10:00
+A|KevinWang|personal|eat shit|5|12:00-14:00
