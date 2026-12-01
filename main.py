@@ -1,7 +1,9 @@
 # Import
 import sys
 import os
+import random
 from datetime import datetime
+
 
 # Statement
 my_courses= []
@@ -11,34 +13,12 @@ current_user=""
 input_path =sys.argv[1]
 output_path =sys.argv[2]
 
-# Utility function
-def add_course(courselist,course):
+
+
+# Other functions pls place here
+def add_course(courselist, course):
     courselist.append(course)
 
-def remove_course(courselist,code):
-    fd = search_code(courselist,code)
-    if fd is None:
-        input("Course not exist\nPress return to continue")
-        return False
-    courselist.remove(fd)
-    return True
-
-def search_code(courselist,code):
-    target_code=code.upper()
-    for tmp in courselist:
-        if tmp["course_code"].upper()==target_code:
-            return tmp       #return the staff or None
-    return None
-
-def search_keyword(courselist,keyword):
-    kw = keyword.lower()
-    out=[]
-    for tmp in courselist:
-        if kw in tmp["course_title"].lower():
-            out.append(tmp)
-    return out
-
-# File/System Function Area
 def read_input(path):
     f = open(path)
 
@@ -73,7 +53,7 @@ def read_input(path):
     f.close()
 
 def save_input():
-    kept = []
+    k = []
     f = open(input_path, "r")
     for line in f:
         text = line.strip()
@@ -86,13 +66,13 @@ def save_input():
             continue
         if attri[0] == "T" and len(attri) >= 2 and attri[1].strip() == current_user:
             continue
-        kept.append(text)
+        k.append(text)
     f.close()
 
     f = open(output_path, "w")
     for username in users:
         f.write("U|" + username + "|" + users[username] + "\n")
-    for text in kept:
+    for text in k:
         f.write(text + "\n")
     for course in my_courses:
         line = "|".join([
@@ -103,7 +83,7 @@ def save_input():
             course["term"],
             course["professor"],
             course["status"],
-            course["remark"],
+            "" if course["remark"] is None else course["remark"],
         ])
         f.write(line + "\n")
     for item in todo_list:
@@ -117,7 +97,6 @@ def save_input():
         f.write(line + "\n")
     f.close()
 
-# Read accounts from the input file. Each account line is U|username|password.
 def load_users():
     users.clear()
     try:
@@ -170,11 +149,33 @@ def clear_screen():
         os.system("clear")
 
 
-
-
 # core function pls put here in order
-# 1 WANG Ziwen
+# 1 WANG
+#C|KevinWang|IT1020SEF|Computer Fundamental|2026Autumn|Danni|In Progress|no
 def courseinfo_function():
+
+    def remove_course(courselist, code):
+        fd = search_code(courselist, code)
+        if fd is None:
+            input("Course not exist\nPress return to continue")
+            return False
+        courselist.remove(fd)
+        return True
+
+    def search_code(courselist, code):
+        target_code = code.upper()
+        for tmp in courselist:
+            if tmp["course_code"].upper() == target_code:
+                return tmp  # return the staff or None
+        return None
+
+    def search_keyword(courselist, keyword):
+        kw = keyword.lower()
+        out = []
+        for tmp in courselist:
+            if kw in tmp["course_title"].lower():
+                out.append(tmp)
+        return out
 
     print("                  ==MY COURSES==                     ")
     
@@ -203,7 +204,7 @@ def courseinfo_function():
             "term": input("Input term: "),
             "professor": input("Input professor: "),
             "status": input("Input status: "),
-            "remark": None
+            "remark": ""
         })
         clear_screen()
         courseinfo_function()
@@ -217,7 +218,7 @@ def courseinfo_function():
         courseinfo_function()
     elif ch == "s":
         string = input("Input course code or title: ")
-        if string[-4].isdigit():
+        if len(string) >= 4 and string[-4].isdigit():
             tmp="cod"
         else:
             tmp="key"
@@ -280,8 +281,11 @@ def time_function():
             print("(empty)")
             print("-" * 50)
             return
-
-        todo_list.sort(key=lambda item: item["date"])
+        #sort
+        for a in range(len(todo_list)):
+            for b in range(a + 1, len(todo_list)):
+                if todo_list[a]["date"] > todo_list[b]["date"]:
+                    todo_list[a], todo_list[b] = todo_list[b], todo_list[a]
 
         for item in todo_list:
             event_day = item["date"].date()
@@ -305,9 +309,9 @@ def time_function():
             break
 
         elif choice == "a":
-            date_text = input("please put your date (YYYY-MM-DD): ").strip()
-            thing = input("put the things: ").strip()
-            class_name = input("put the class name: ").strip()
+            date_text = input("please put your date (YYYY-MM-DD): ")
+            thing = input("put the things: ")
+            class_name = input("put the class name: ")
 
             try:
                 event_date = datetime.strptime(date_text, "%Y-%m-%d")
@@ -348,7 +352,7 @@ def time_function():
                 target = same_day[0]
             else:
                 number_text = input("Enter the number you want to delete (0 = cancel): ").strip()
-                if number_text.isdigit() == False:
+                if not number_text.isdigit():
                     print("Invalid input")
                     continue
                 number = int(number_text)
@@ -369,8 +373,588 @@ def time_function():
         refresh_list()
 
 # 3 Aiden Chen
+# A|username|course_code|day|start-end
+# A|username|personal|title|day|start-end
+def timetable_function():
+    #design
+    time_width = 13
+    col_width = 20
+    courses = []
+    tasks = []
 
-# 4
+    def cal_time(t):
+        hour,minute = t.split(":")
+        return int(hour) * 60 + int(minute)
+
+    def ask():
+        while True:
+            day = int(input("Day (0-6): "))
+            if 0 <= day <= 6:
+                break
+            print("Enter 0-6.")
+        start = input("Start time (HH:MM): ")
+        while True:
+            end = input("End time (HH:MM): ")
+            if cal_time(end) > cal_time(start):
+                break
+            print("End time must be later than start time.")
+        return day, start, end
+
+    def save3():
+        kept_old = []
+        f = open(input_path,"r")
+        for line in f:
+            t = line.strip()
+            if t == "":
+                continue
+            ln = t.split("|")
+            if len(ln) >= 2 and ln[0] == "A" and ln[1].strip() == current_user:
+                continue
+            kept_old.append(t)
+        f.close()
+
+        f = open(input_path,"w")
+        for t in kept_old:
+            f.write(t + "\n")
+        for course in courses:
+            f.write("A|" + current_user + "|" + course["code"] + "|"
+                    + str(course["day"]) + "|" + course["start"] + "-" + course["end"] + "\n")
+        for task in tasks:
+            f.write("A|" + current_user + "|personal|" + task["title"] + "|"
+                    + str(task["day"]) + "|" + task["start"] + "-" + task["end"] + "\n")
+        f.close()
+
+    def clip(con):
+        if len(con) <= col_width:
+            return con.ljust(col_width)
+        else:
+            return con[:col_width - 3]+"..."
+
+    def show_table():
+        items = []
+        for course in courses:
+            name = course["title"] if course["title"] != "" else course["code"]
+            items.append({
+                "day": course["day"],
+                "start": course["start"],
+                "end": course["end"],
+                "name": name,
+            })
+        for task in tasks:
+            items.append({
+                "day": task["day"],
+                "start": task["start"],
+                "end": task["end"],
+                "name": task["title"],
+            })
+
+        for item in items:
+            item["conflict"] = False
+        for i in range(len(items)):
+            for j in range(i+1,len(items)):
+                a, b = items[i], items[j]
+                if (a["day"] == b["day"]
+                        and cal_time(a["start"]) < cal_time(b["end"])
+                        and cal_time(b["start"]) < cal_time(a["end"])):
+                    a["conflict"] = True
+                    b["conflict"] = True
+
+        if len(items) == 0:
+            start_hour = 8
+            end_hour = 21
+        else:
+            earliest = 8
+            latest = 21
+            for it in items:
+                start = cal_time(it["start"]) // 60
+                end = (cal_time(it["end"])+59) // 60
+                if start < earliest:
+                    earliest = start
+                if end > latest:
+                    latest = end
+            start_hour = earliest
+            end_hour = latest
+
+        names = ("Sun","Mon","Tue","Wed","Thu","Fri","Sat")
+        header = "Time".center(time_width) #Jv zhong
+        for name in names:
+            header = header + name.center(col_width)
+        print(header)
+        for hour in range(start_hour,end_hour):
+            cells=[]
+            for day in range(7):
+                picked=[]
+                for item in items:
+                    if (item["day"] == day
+                            and cal_time(item["start"]) < (hour + 1) * 60
+                            and cal_time(item["end"]) > hour * 60):
+                        picked.append(item)
+                for a in range(len(picked)):
+                    for b in range(a + 1, len(picked)):
+                        if cal_time(picked[a]["start"]) > cal_time(picked[b]["start"]):
+                            picked[a], picked[b] = picked[b], picked[a]
+                cells.append(picked)
+            height = 1
+            for cell in cells:
+                if len(cell) > height:
+                    height = len(cell)
+            for line_no in range(height):
+                if line_no == 0:
+                    label = f"{hour:02d}:00-{hour + 1:02d}:00"
+                else:
+                    label = ""
+                out = label.ljust(time_width)
+                for cell in cells:
+                    if line_no < len(cell):
+                        text = clip(cell[line_no]["name"])
+                        if cell[line_no]["conflict"]:
+                            text = "\033[91m" + text + "\033[0m"    #red
+                    else:
+                        text = " " * col_width
+                    out += text
+                print(out)
+
+    saved_courses = {}
+    f = open(input_path, "r")
+    for line in f:
+        parts = line.strip().split("|")
+        if parts[0] == "A" and len(parts) >= 4 and parts[1].strip() == current_user:
+            code = parts[2].strip()
+            if code.lower() == "personal" and len(parts) >= 6:
+                start, end = parts[5].split("-")
+                tasks.append({
+                    "title": parts[3].strip(),
+                    "day": int(parts[4]),
+                    "start": start,
+                    "end": end,
+                })
+            elif code.lower() == "personal":
+                words = parts[3].split()
+                start, end = words[-1].split("-")
+                tasks.append({
+                    "title": " ".join(words[:-2]),
+                    "day": int(words[-2]),
+                    "start": start,
+                    "end": end,
+                })
+            elif len(parts) >= 5:
+                start, end = parts[4].split("-")
+                saved_courses[code.upper()] = (int(parts[3]), start, end)
+            else:
+                words = parts[3].split()
+                start, end = words[-1].split("-")
+                saved_courses[code.upper()] = (int(words[-2]), start, end)
+    f.close()
+
+    saveable = False
+    for course in my_courses:
+        code = str(course.get("course_code", "")).strip().upper()
+        title = str(course.get("course_title", "")).strip()
+        if code == "":
+            continue
+        if code not in saved_courses:
+            print(code + " - " + title)
+            day, start, end = ask()
+            saveable = True
+        else:
+            day, start, end = saved_courses[code]
+        courses.append({
+            "code": code,
+            "title": title,
+            "day": day,
+            "start": start,
+            "end": end
+        })
+    if saveable:
+        save3()
+
+    while True:
+        clear_screen()
+        show_table()
+        print()
+        print("1. add personal task")
+        print("2. list courses and tasks")
+        print("3. modify the course time")
+        print("0. exit")
+        choice = input("Select: ")
+
+        if choice == "1":
+            while True:
+                title = input("Task title: ").strip()
+                if title == "":
+                    print("Input cannot be empty.")
+                elif "|" in title:
+                    print("Please do not use |.")
+                else:
+                    break
+            day, start, end = ask()
+            tasks.append({"title": title, "day": day, "start": start, "end": end})
+            save3()
+
+        elif choice == "2":
+            print()
+            print("COURSES")
+            if len(courses) == 0:
+                print("  No courses entered.")
+            for course in courses:
+                print("  " + course["code"] + " - " + course["title"])
+                print("    " + str(course["day"]) + " " + course["start"] + "-" + course["end"])
+            print()
+            print("PERSONAL TASKS")
+            if len(tasks) == 0:
+                print("  No personal tasks entered.")
+            for task in tasks:
+                print("  " + task["title"] + " - " + str(task["day"]) + " " + task["start"] + "-" + task["end"])
+            input("Press return to continue")
+
+        elif choice == "3":
+            if len(courses) == 0:
+                print("No courses entered.")
+                input("Press return to continue")
+            else:
+                print()
+                for i, course in enumerate(courses, start=1):
+                    print(str(i) + ". " + course["code"] + " - " + course["title"]
+                          + "  " + str(course["day"]) + " " + course["start"] + "-" + course["end"])
+                print("0. cancel")
+                number = input("Number: ")
+                if number.isdigit() and 1 <= int(number) <= len(courses):
+                    course = courses[int(number) - 1]
+                    day, start, end = ask()
+                    course["day"] = day
+                    course["start"] = start
+                    course["end"] = end
+                    save3()
+                elif number != "0":
+                    print("No such number")
+                    input("Press return to continue")
+
+        elif choice == "0":
+            break
+
+        else:
+            print("Invalid choice. Enter 0-3.")
+            input("Press return to continue")
+
+# 4 t
+def gen_function():
+    GEN_COURSES = {
+        "arts": [
+            {"code": "GEN 1022AEF", "title": "Contemporary China 當代中國", "level": 1000, "lang": "English"},
+            {"code": "GEN 2019ABF", "title": "Introduction to South China Studies 華南研究概論", "level": 2000,
+             "lang": "Bilingual"},
+            {"code": "GEN 1005ACF", "title": "Love in Literature 愛情與文學", "level": 1000, "lang": "中文"},
+            {"code": "GEN 1013ACF", "title": "The Art of Humour and Daily Life 幽默語言與生活", "level": 1000,
+             "lang": "中文"},
+            {"code": "GEN 2001ACF", "title": "Hong Kong Literature and Society 香港文學與社會", "level": 2000,
+             "lang": "中文"},
+            {"code": "GEN 2005ACF", "title": "Discovering Cultures in China 中國文化探索", "level": 2000,
+             "lang": "中文"},
+            {"code": "GEN 1001ABF", "title": "Film and Popular Culture 電影與流行文化", "level": 1000,
+             "lang": "Bilingual"},
+            {"code": "GEN 1010ABF", "title": "The Art and Practice of Digital Photography 數碼攝影藝術與實踐",
+             "level": 1000, "lang": "Bilingual"},
+            {"code": "GEN 1011ABF", "title": "Colour, Culture and Art 色彩、文化與藝術", "level": 1000,
+             "lang": "Bilingual"},
+            {"code": "GEN 1012ACF", "title": "Women in Hong Kong Cantonese Films 香港粵語電影中的女性", "level": 1000,
+             "lang": "中文"},
+            {"code": "GEN 1016ACF", "title": "Perspectives on Japanese Anime and Manga Culture 日本動漫文化面面觀",
+             "level": 1000, "lang": "中文"},
+            {"code": "GEN 2003ABF", "title": "Science Fiction Films 科幻電影", "level": 2000, "lang": "Bilingual"},
+            {"code": "GEN 2007AEF", "title": "Mobile Culture and Communication in the Digital Era ", "level": 2000,
+             "lang": "English"},
+            {"code": "GEN 1003ABF", "title": "Language, Society and Culture 語言、社會與文化", "level": 1000,
+             "lang": "Bilingual"},
+            {"code": "GEN 1024AEF", "title": "Creative English: Hong Kong Literature and Popular Culture ",
+             "level": 1000, "lang": "English"},
+            {"code": "GEN 1025AEF",
+             "title": "Gender, Sexuality, and Intimacy in Modern Societies 現代社會的性別、性與親密關係", "level": 1000,
+             "lang": "English"},
+            {"code": "GEN 2002AEF", "title": "Highlights in World Civilizations 世界文明精粹", "level": 2000,
+             "lang": "English"},
+            {"code": "GEN 1020ACF", "title": "Cantonese Opera Culture: Appreciation and Experience 粵劇文化：導賞與體驗",
+             "level": 1000, "lang": "中文"},
+            {"code": "GEN 1023ACW", "title": "Introduction to Cantonese Opera Art and Skills 粵劇藝術及曲藝概論",
+             "level": 1000, "lang": "中文"},
+            {"code": "GEN 1026ACF", "title": "Musical Culture of Hong Kong I: Chinese Music 香港音樂文化 (一)：中國音樂",
+             "level": 1000, "lang": "中文"},
+            {"code": "GEN 1027ACF",
+             "title": "Musical Culture of Hong Kong II: Film Music and Popular Music 香港音樂文化(二)：電影音樂、流行音樂",
+             "level": 1000, "lang": "中文"},
+            {"code": "GEN 2009AEF", "title": "Music in Popular Media ", "level": 2000, "lang": "English"},
+            {"code": "GEN 2018ACF", "title": "Chinese Song Lyric Writing 中文歌詞創作", "level": 2000, "lang": "中文"},
+            {"code": "GEN 1014AEF", "title": "Psychology of Intimate Relationships ", "level": 1000, "lang": "English"},
+            {"code": "GEN 1015AEF", "title": "Understanding World Politics Through Photojournalism ", "level": 1000,
+             "lang": "English"},
+            {"code": "GEN 2013AEF", "title": "Cultures and Strategies of Games of Chance", "level": 2000,
+             "lang": "English"},
+            {"code": "GEN 2016AEF", "title": "Myths of the Property Market in Hong Kong", "level": 2000,
+             "lang": "English"},
+            {"code": "GEN 1017AEF", "title": "Psychology of Work and Internship Preparation", "level": 1000,
+             "lang": "English"},
+            {"code": "GEN 1018ACF", "title": "Chinese Literature and Culture 中國文學與文化", "level": 1000,
+             "lang": "中文"},
+            {"code": "GEN 1019ACF",
+             "title": "Traveling and Writing of Classical Chinese Literati 中國古代文人的旅遊與寫作", "level": 1000,
+             "lang": "中文"},
+            {"code": "GEN 1021AEF", "title": "A Journey to Master Your Life Through Interdisciplinary Navigation",
+             "level": 1000, "lang": "English"},
+            {"code": "GEN 1028ACF", "title": "Science Fiction Writing 科幻小說創作實踐", "level": 1000, "lang": "中文"},
+            {"code": "GEN 1029ACF",
+             "title": "Fieldwork on Intangible Cultural Heritage in Hong Kong 香港非物質文化遺產的實地考察",
+             "level": 1000, "lang": "中文"},
+            {"code": "GEN 2011ACF", "title": "Culture and Everyday Life in Ancient China 古代中國文化與日常生活",
+             "level": 2000, "lang": "中文"},
+            {"code": "GEN 2012ACF", "title": "What Did the Ancient Chinese Think? 中國古人想什麼?", "level": 2000,
+             "lang": "中文"},
+            {"code": "GEN 2014ABF", "title": "Death and Dying: the Personal and the Social 生命的衰與亡：個人與社會視野",
+             "level": 2000, "lang": "Bilingual"},
+            {"code": "GEN 2015ACF", "title": "Foodways, Local Society and Globalization 飲食方式、在地社會與全球化",
+             "level": 2000, "lang": "中文"},
+            {"code": "GEN 2017AEF", "title": "Film Festivals, Exhibition, and Curation", "level": 2000,
+             "lang": "English"},
+        ],
+        "business": [
+            {"code": "GEN 2068BEF", "title": "How to Start Your Business", "level": 2000, "lang": "English"},
+            {"code": "GEN 2034BCF", "title": "Unleashing Innovation in Business 無限創意在商界", "level": 2000,
+             "lang": "中文"},
+            {"code": "GEN 1066BCF", "title": "Flip the KOL Classroom 翻轉KOL 教室", "level": 1000, "lang": "中文"},
+            {"code": "GEN 1067BCF", "title": "Investment Fundamentals 基礎投資知識", "level": 1000, "lang": "中文"},
+            {"code": "GEN 1088BEF", "title": "Stock Investing Made Easy", "level": 1000, "lang": "English"},
+            {"code": "GEN 2001BCF",
+             "title": "Cultural Heritage and Tourism: Practising the Fundamentals 文化遺產與旅遊：理論實務初探",
+             "level": 2000, "lang": "中文"},
+            {"code": "GEN 2033BCF", "title": "Gastronomy and Business 美食中尋商機", "level": 2000, "lang": "中文"},
+            {"code": "GEN 2035BCF", "title": "Surviving in a Cross-Cultural Workplace 跨文化工作間求生錦囊",
+             "level": 2000, "lang": "中文"},
+            {"code": "GEN 1068BEF", "title": "You Have a Choice: Career Decision-Making", "level": 1000,
+             "lang": "English"},
+            {"code": "GEN 2088BCF", "title": "Startup Bootcamp 創業特訓班", "level": 2000, "lang": "中文"},
+            {"code": "GEN 1064BEF", "title": "Social Media and Content Marketing", "level": 1000, "lang": "English"},
+            {"code": "GEN 1078BEF", "title": "Cultivating Employee Wellness in the Workplace", "level": 1000,
+             "lang": "English"},
+            {"code": "GEN 2078BCF", "title": "E-Sports: Game-Changing Business 電競：玩•轉商業", "level": 2000,
+             "lang": "中文"},
+        ],
+        "education": [
+            {"code": "GEN 1042ECF", "title": "Chinese: From Language to Culture 趣味語文與妙趣文化", "level": 1000,
+             "lang": "中文"},
+            {"code": "GEN 1043ECF", "title": "Investigating Lyrics of Hong Kong Popular Songs 香港流行歌詞探究",
+             "level": 1000, "lang": "中文"},
+            {"code": "GEN 2255ECF", "title": "Comprehensive Preparation for PSC 普通話水平測試備考精研", "level": 2000,
+             "lang": "中文"},
+            {"code": "GEN 1144ECF", "title": "Enhancing Creativity Through Drama 透過戲劇提升創意", "level": 1000,
+             "lang": "中文"},
+            {"code": "GEN 2045ECF", "title": "Smart Learning and Teaching with AI 智慧學習與教學", "level": 2000,
+             "lang": "中文"},
+            {"code": "GEN 2045EEF", "title": "Smart Learning and Teaching with AI", "level": 2000, "lang": "English"},
+            {"code": "GEN 2043EEF", "title": "Creativity in Everyday English", "level": 2000, "lang": "English"},
+            {"code": "GEN 2205EEF", "title": "Essential Skills for IELTS", "level": 2000, "lang": "English"},
+            {"code": "GEN 2042EEF", "title": "Society and Interpersonal Relationships", "level": 2000,
+             "lang": "English"},
+            {"code": "GEN 1041EEF", "title": "Stress and Well-Being", "level": 1000, "lang": "English"},
+            {"code": "GEN 2044EBF", "title": "Developing Media Literacy 媒體素養的建立", "level": 2000,
+             "lang": "Bilingual"},
+            {"code": "GEN 1050EBF", "title": "Japanese Language and Pop Culture 日本語與流行文化", "level": 1000,
+             "lang": "Bilingual"},
+            {"code": "GEN 1060EBF", "title": "Francaise Fantaisie: Exploring French Language and Culture",
+             "level": 1000, "lang": "English"},
+            {"code": "GEN 1070EBF", "title": "Korean Language and Culture in the Global Era 全球化時代的韓語與文化",
+             "level": 1000, "lang": "Bilingual"},
+            {"code": "GEN 1080EBF", "title": "Hallyu: Language, K-Pop and Culture 韓流: 語言、流行音樂與文化",
+             "level": 1000, "lang": "Bilingual"},
+            {"code": "GEN 1110EBF",
+             "title": "Speak and Connect: a Trilingual Approach to Success 演說・連繫：三語之道，成功之路", "level": 1000,
+             "lang": "Bilingual"},
+            {"code": "GEN 2245ECF", "title": "Dramatic Tension 戲劇的張力", "level": 2000, "lang": "中文"},
+        ],
+        "nursing": [
+            {"code": "GEN 1502NCF", "title": "Strive to Be Healthy 向健康出發", "level": 1000, "lang": "中文"},
+            {"code": "GEN 1508NEF", "title": "Pandemics and Humans", "level": 1000, "lang": "English"},
+            {"code": "GEN 2504NEF",
+             "title": "Unravelling the Cancer Odyssey From Bench to Bedside: an Introduction to Translational Oncology",
+             "level": 2000, "lang": "English"},
+            {"code": "GEN 2503NEF", "title": "AI Superpowers for Health Heroes", "level": 2000, "lang": "English"},
+            {"code": "GEN 1503NEF", "title": "Food for Shape", "level": 1000, "lang": "English"},
+            {"code": "GEN 1501NEF", "title": "Positive Education and Mental Health", "level": 1000, "lang": "English"},
+            {"code": "GEN 1507NCF", "title": "Healing Key From Herbs (Chinese Medicines Series) 大自然的藥匙(中藥篇)",
+             "level": 1000, "lang": "中文"},
+            {"code": "GEN 1509NEF", "title": "Challenges in \"Changing\" Global Health", "level": 1000,
+             "lang": "English"},
+            {"code": "GEN 1504NEF", "title": "Rock, Paper, Scissors: Path to Mental Wellbeing", "level": 1000,
+             "lang": "English"},
+            {"code": "GEN 2502NEF", "title": "Mindfulness and Wellbeing in Global Society", "level": 2000,
+             "lang": "English"},
+        ],
+        "science": [
+            {"code": "GEN 1100SEW", "title": "Introduction to Digital Technologies and Tools", "level": 1000,
+             "lang": "English"},
+            {"code": "GEN 1110SEW", "title": "AI in Action: Practical Applications Across Fields", "level": 1000,
+             "lang": "English"},
+            {"code": "GEN 1009SEF", "title": "Environment and Health 環境與健康", "level": 1000, "lang": "English"},
+            {"code": "GEN 2013SEF",
+             "title": "Nature Conservation: Exploring Biodiversity and Natural Landscapes of Hong Kong", "level": 2000,
+             "lang": "English"},
+            {"code": "GEN 2037SEF", "title": "Environmental Control and Management", "level": 2000, "lang": "English"},
+            {"code": "GEN 1510NCF", "title": "Exercise and Health 運動與健康", "level": 1000, "lang": "中文"},
+            {"code": "GEN 2501NEF", "title": "Understanding Health Through Statistics", "level": 2000,
+             "lang": "English"},
+            {"code": "GEN 2034SEF", "title": "The Scientific Basis of Food and Health", "level": 2000,
+             "lang": "English"},
+            {"code": "GEN 1500SEF", "title": "Data Visualization for Impressive Presentations", "level": 1000,
+             "lang": "English"},
+            {"code": "GEN 1000SEF", "title": "Mathematics in Daily Life", "level": 1000, "lang": "English"},
+            {"code": "GEN 2001SEF", "title": "Testing and Certification in Daily Life", "level": 2000,
+             "lang": "English"},
+        ]
+    }
+
+    COLLEGE_MAP = {
+        "1": ("arts", "School of Arts and Social Sciences"),
+        "2": ("business", "Lee Shau Kee School of Business and Administration"),
+        "3": ("education", "School of Education and Languages"),
+        "4": ("nursing", "School of Nursing and Health Sciences"),
+        "5": ("science", "School of Science and Technology")
+    }
+
+    def get_user_choices():
+        """Collect and validate the user's college, preferred course level, and language."""
+        print("\n--- Step 1: Select Your Own College / School ---")
+        for num, info in COLLEGE_MAP.items():
+            print(num + ". " + info[1] + " (" + info[0] + ")")
+
+        while True:
+            college_choice = input("Enter your college number (1-5): ").strip()
+            if college_choice in COLLEGE_MAP:
+                user_college_key = COLLEGE_MAP[college_choice][0]
+                user_college_name = COLLEGE_MAP[college_choice][1]
+                break
+            else:
+                print("ERROR: Invalid selection. Please enter a number from 1 to 5.")
+
+        print("\n--- Step 2: Select Preferred Course Level ---")
+        print("1. Level 1000")
+        print("2. Level 2000")
+        print("3. All Levels")
+        while True:
+            level_choice = input("Enter your choice (1-3): ").strip()
+            if level_choice == "1":
+                preferred_level = 1000
+                break
+            elif level_choice == "2":
+                preferred_level = 2000
+                break
+            elif level_choice == "3":
+                preferred_level = 0
+                break
+            else:
+                print("ERROR: Please enter 1, 2, or 3.")
+
+        print("\n--- Step 3: Select Preferred Teaching Language ---")
+        print("1. English")
+        print("2. 中文 (Chinese)")
+        print("3. Bilingual")
+        print("4. All Languages")
+        while True:
+            lang_choice = input("Enter your choice (1-4): ").strip()
+            if lang_choice == "1":
+                preferred_lang = "English"
+                break
+            elif lang_choice == "2":
+                preferred_lang = "中文"
+                break
+            elif lang_choice == "3":
+                preferred_lang = "Bilingual"
+                break
+            elif lang_choice == "4":
+                preferred_lang = "ALL"
+                break
+            else:
+                print("ERROR: Please enter 1, 2, 3, or 4.")
+
+        return user_college_key, user_college_name, preferred_level, preferred_lang
+
+    def gen_course_intelligent_recommendation(user_college_key, user_college_name, preferred_level, preferred_lang):
+        """Recommend eligible GEN courses excluding the user's own college."""
+        recommended_list = []
+
+        print("\n=====================================================================")
+        print("Your College:", user_college_name)
+        print("Rule Applied: Courses from '" + user_college_key + "' are excluded.")
+        print("=====================================================================")
+
+        for college_key, courses in GEN_COURSES.items():
+            if college_key != user_college_key:
+                matched_in_college = []
+
+                for course in courses:
+                    level_match = (preferred_level == 0) or (course["level"] == preferred_level)
+                    lang_match = (preferred_lang == "ALL") or (course["lang"] == preferred_lang)
+
+                    if level_match and lang_match:
+                        course_str = (
+                                course["code"] + " | " + course["title"].strip()
+                                + " [Level " + str(course["level"]) + ", " + str(course["lang"]) + "]"
+                        )
+                        matched_in_college.append(course_str)
+                        recommended_list.append("[" + college_key.upper() + "] " + course_str)
+
+                if len(matched_in_college) > 0:
+                    print("\n>>> Eligible Courses from [" + college_key.upper() + "]:")
+                    for item in matched_in_college:
+                        print("  - " + item)
+
+        print("\n---------------------------------------------------------------------")
+        print("Total Eligible GEN Courses Found:", len(recommended_list))
+
+        if len(recommended_list) > 0:
+            pick_index = random.randint(0, len(recommended_list) - 1)
+            print("★ Top Intelligent Pick for You:", recommended_list[pick_index])
+        else:
+            print("No GEN courses matched your selected level and language filters.")
+        print("---------------------------------------------------------------------")
+
+        return recommended_list
+
+    def save_recommendations_to_file(filename, user_college_name, recommended_list):
+        """Write recommended GEN courses to a text file."""
+        fout = open(filename, 'w', encoding='utf-8')
+        fout.write("HKMU GEN Course Intelligent Recommendation Report\n")
+        fout.write("Student College: " + user_college_name + "\n")
+        fout.write("=====================================================================\n")
+        for course_entry in recommended_list:
+            fout.write(course_entry + "\n")
+        fout.close()
+        print("Successfully saved", len(recommended_list), "courses to", filename)
+
+    def main():
+        """Main menu loop to run the GEN course recommendation program."""
+        while True:
+            print("\n=== GEN Course Intelligent Recommendation System ===")
+            print("1. Recommend GEN Courses")
+            print("2. Exit")
+
+            try:
+                option = int(input("Select an option (1 or 2): "))
+            except ValueError:
+                print("ERROR: Invalid input. Please enter an integer (1 or 2).")
+                continue
+
+            if option == 1:
+                college_key, college_name, level, lang = get_user_choices()
+                results = gen_course_intelligent_recommendation(college_key, college_name, level, lang)
+
+                if len(results) > 0:
+                    save_opt = input("\nSave these recommendations to a text file? (y/n): ").strip().lower()
+                    if save_opt == 'y':
+                        save_recommendations_to_file("gen_recommendations.txt", college_name, results)
+            elif option == 2:
+                print("Program ends...")
+                break
+            else:
+                print("ERROR: Please select option 1 or 2.")
+
+    main()
 
 # 5 Andy
 def overview_function():
@@ -401,7 +985,6 @@ def overview_function():
                 status = "Unknown"
             if status not in status_counts:
                 status_counts[status] = 0
-            status_counts[status] += 1
             status_counts[status] = status_counts[status] + 1
 
         print("=========================================================")
@@ -498,8 +1081,6 @@ def overview_function():
             return
 
 
-
-
 #Sign up/ Login from Jerry
 def login_function():
     global current_user
@@ -567,7 +1148,6 @@ if current_user == "":
     sys.exit()
 
 
-
 #Some Set up
 read_input(input_path)
 mine = []
@@ -579,7 +1159,7 @@ read_todos(input_path)
 
 
 
-# Main interface
+# Main interface The program start here
 while True:
     print("\n")
     print("       ========Study Information Assistance========       \n")
@@ -599,33 +1179,17 @@ while True:
     elif ans == "2":
         time_function()
         save_input()
-    elif ans == 3:
-        credit_function()
-    elif ans == 4:
+        clear_screen()
+    elif ans == "3":
+        timetable_function()
+        save_input()
+        clear_screen()
+    elif ans == "4":
         gen_function()
+        clear_screen()
     elif ans == "5":
         overview_function()
         clear_screen()
     else:
         save_input()
         sys.exit()
-
-
-
-
-'''        
-被遗弃的计划/代码
-def write_output(path):
-    f = open(path, "w")
-    for course in my_courses:
-        line = "|".join([
-            course["course_code"],
-            course["course_title"],
-            course["term"],
-            course["professor"],
-            course["status"],
-            course["remark"],
-        ])
-        f.write(line + "\n")
-    f.close()
-'''
