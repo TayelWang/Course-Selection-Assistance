@@ -17,11 +17,13 @@ output_path =sys.argv[2]
 
 # Other functions pls place here
 def add_course(courselist, course):
+    #related to func1
     courselist.append(course)
 
 def read_input(path):
     f = open(path)
 
+    #read line by line
     line_no = 0
     for line in f:
         line_no=line_no+1
@@ -33,12 +35,13 @@ def read_input(path):
         if len(attri) != 8 or attri[0] != "C":
             continue
         username, code, title, term, professor, status, remark = attri[1:]
+        #level can be guessed by the course code, don't need to askk
         level = 0
         for i in code:
             if i.isdigit():
                 level = int(i) * 1000
                 break
-
+        #join value with key in the dict
         add_course(my_courses, {
             "username": username.strip(),
             "course_code": code.strip(),
@@ -66,10 +69,13 @@ def save_input():
             continue
         if attri[0] == "T" and len(attri) >= 2 and attri[1].strip() == current_user:
             continue
+
+        # attri[0] = A have alreeady saved in func3
         k.append(text)
     f.close()
 
     f = open(output_path, "w")
+    #copy to the output file
     for username in users:
         f.write("U|" + username + "|" + users[username] + "\n")
     for text in k:
@@ -98,6 +104,7 @@ def save_input():
     f.close()
 
 def load_users():
+    #U
     users.clear()
     try:
         f = open(input_path, "r")
@@ -142,6 +149,7 @@ def read_todos(path):
     f.close()
 
 def clear_screen():
+    #one for win one for mac/lin
     if os.name == "nt":
         os.system("cls")
     else:
@@ -153,14 +161,14 @@ def clear_screen():
 #C|KevinWang|IT1020SEF|Computer Fundamental|2026Autumn|Danni|In Progress|no
 def courseinfo_function():
 
-    def remove_course(courselist, code):
-        fd = search_code(courselist, code)
+    def remove_course(courselist,code):
+        fd = search_code(courselist,code)
         if fd is None:
             input("Course not exist\nPress return to continue")
             return False
         courselist.remove(fd)
         return True
-
+    #two ways for searching
     def search_code(courselist, code):
         target_code = code.upper()
         for tmp in courselist:
@@ -175,7 +183,7 @@ def courseinfo_function():
             if kw in tmp["course_title"].lower():
                 out.append(tmp)
         return out
-
+    #show
     print("                  ==MY COURSES==                     ")
     
     print("add courses(a)   remove courses(r)   specific info(s)\n")
@@ -200,9 +208,9 @@ def courseinfo_function():
             "course_title": input("Input course name: "),
             "credit": 3,
             "course_level": level,
-            "term": input("Input term: "),
+            "term": input("Input term: "),    #2026Autumn
             "professor": input("Input professor: "),
-            "status": input("Input status: "),
+            "status": input("Input status: "),   #In progress/Finished
             "remark": ""
         })
         clear_screen()
@@ -217,7 +225,7 @@ def courseinfo_function():
         courseinfo_function()
     elif ch == "s":
         string = input("Input course code or title: ")
-        if len(string) >= 4 and string[-4].isdigit():
+        if len(string) >= 4 and string[-4].isdigit():     #distinguish the type of input
             tmp="cod"
         else:
             tmp="key"
@@ -280,7 +288,7 @@ def time_function():
             print("(empty)")
             print("-" * 50)
             return
-        #sort
+        #sort in order of time
         for a in range(len(todo_list)):
             for b in range(a + 1, len(todo_list)):
                 if todo_list[a]["date"] > todo_list[b]["date"]:
@@ -318,10 +326,6 @@ def time_function():
                 print("Wrong date format, please use YYYY-MM-DD")
                 continue
 
-            if "|" in thing or "|" in class_name:
-                print("Please do not use |.")
-                continue
-
             todo_list.append({
                 "date": event_date,
                 "thing": thing,
@@ -330,8 +334,8 @@ def time_function():
             print("Added successfully")
 
         elif choice == "r":
-            date_text = input("which day's item do you want to remove (YYYY-MM-DD): ").strip()
-            same_day = []
+            date_text = input("which day's item do you want to remove (YYYY-MM-DD): ")
+            same_day=[]
             for item in todo_list:
                 if str(item["date"].date()) == date_text:
                     same_day.append(item)
@@ -382,9 +386,10 @@ def timetable_function():
     tasks = []
 
     def cal_time(t):
+        #to compare the time
         hour,minute = t.split(":")
         return int(hour) * 60 + int(minute)
-
+    
     def ask():
         while True:
             day = int(input("Day (0-6): "))
@@ -408,6 +413,7 @@ def timetable_function():
                 continue
             ln = t.split("|")
             if len(ln) >= 2 and ln[0] == "A" and ln[1].strip() == current_user:
+                # make sure the right user
                 continue
             kept_old.append(t)
         f.close()
@@ -415,6 +421,7 @@ def timetable_function():
         f = open(input_path,"w")
         for t in kept_old:
             f.write(t + "\n")
+        #two types
         for course in courses:
             f.write("A|" + current_user + "|" + course["code"] + "|"
                     + str(course["day"]) + "|" + course["start"] + "-" + course["end"] + "\n")
@@ -422,7 +429,7 @@ def timetable_function():
             f.write("A|" + current_user + "|personal|" + task["title"] + "|"
                     + str(task["day"]) + "|" + task["start"] + "-" + task["end"] + "\n")
         f.close()
-
+    # to make sure everything in one col
     def clip(con):
         if len(con) <= col_width:
             return con.ljust(col_width)
@@ -448,6 +455,7 @@ def timetable_function():
             })
 
         for item in items:
+            #if conflict, then turn red
             item["conflict"] = False
         for i in range(len(items)):
             for j in range(i+1,len(items)):
@@ -459,6 +467,7 @@ def timetable_function():
                     b["conflict"] = True
 
         if len(items) == 0:
+            #Normally 8:00-21:00
             start_hour = 8
             end_hour = 21
         else:
@@ -475,7 +484,7 @@ def timetable_function():
             end_hour = latest
 
         names = ("Sun","Mon","Tue","Wed","Thu","Fri","Sat")
-        header = "Time".center(time_width) #Jv zhong
+        header = "Time".center(time_width) #format design
         for name in names:
             header = header + name.center(col_width)
         print(header)
@@ -566,7 +575,8 @@ def timetable_function():
         })
     if saveable:
         save3()
-
+        
+    #start here
     while True:
         clear_screen()
         show_table()
