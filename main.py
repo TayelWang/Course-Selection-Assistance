@@ -145,7 +145,6 @@ def clear_screen():
     if os.name == "nt":
         os.system("cls")
     else:
-        os.environ["TERM"] = "xterm-256color"    #pretend error alarm
         os.system("clear")
 
 
