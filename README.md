@@ -138,7 +138,7 @@ Example:
 3. Select `1`, then `a`, and add a course information. 
 4. Select `2`, then `a`, and add a to-do item dated today. 
 5. Select `3`. Enter a day and time for the new added course. Add a personal task in the same day and overlapping time. The two names will both appear in red.
-6. Select `4` ,then select the tags, you will get program recommendation. 
+6. Select `4` ,then 3 ,then 4, you will get program recommendation. 
 7. Select `5` and check the course count and credits. 
 8. Enter `q` at the main menu to save and exit.
 9. Run the program again with `output.txt` as the input file. The course_info, to-do item, and timetable times should still be there.
