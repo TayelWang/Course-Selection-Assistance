@@ -1,6 +1,10 @@
 # Study Information Assistance
 
-A study assistant. After login, a student can manage courses, a to-do list, and a weekly timetable, ask for a GEN course suggestion, and view a personal study overview.
+Study Information Assistance is a student study assistant. Since course information on the school OLE system is scattered and complicated, this project simplifies the workflow, 
+supports personalised management and intuitive visualisation. Students can view and organise their courses, manage to‑do items, arrange weekly timetables and get suggestions for GEN courses in one place.
+
+
+After login, a student can manage courses, a to-do list, and a weekly timetable, ask for a GEN course suggestion, and view a personal study overview.
 
 The program reads one input file and writes one output file. The output file has the same record format as the input file, so it can be used as the input file next time.
 
