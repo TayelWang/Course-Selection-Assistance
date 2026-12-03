@@ -1,26 +1,140 @@
-# Study-Information-Assistance
-Everybody just introduce the function of your code here, I will manage it at the last.
+# Study Information Assistance
+
+A study assistant. After login, a student can manage courses, a to-do list, and a weekly timetable, ask for a GEN course suggestion, and view a personal study overview.
+
+The program reads one input file and writes one output file. The output file has the same record format as the input file, so it can be used as the input file next time.
 
 
+## Login
 
-Jerry
+The program starts at the login menu.
 
+| Choice | Action |
+| --- | --- |
+| 1 | Create an account |
+| 2 | Log in |
+| 3 | Log out |
+| 4 | Exit |
 
-WANG Ziwen
+The accounts are kept in memory and written to the output file the next time the program saves. 
 
+Log in before using the study menu. If you leave without logging in, the program saves and exits.
 
-
-Li jinghao
-
-
-
-Aiden Chen
-
-
-t
-
-
-
-Andy
+Sample account in the supplied input file:
 
 
+    Username: DANI
+    Password: 12345
+
+
+## Main menu
+
+
+    Course Information Inquiry(1)
+    To-do list(2)
+    Timetable(3)
+    GEN Subject Suggestion(4)
+    Personal Data Overview(5)
+
+
+Any other input saves the current data and exits.
+
+
+## 1. Course information
+
+Commands: `a` add, `r` remove, `s` search, `q` quit.
+
+This place can store all the courses you have learnt in the collage.
+
+Adding a course asks for the course code, name, term, professor, and status. 
+
+The course info you can see,
+
+    IT1020SEF  Computer fundamental  3 credit  1000 level  2026Autumn  Dani  In progress  Note
+
+You can remove any of the record.
+
+If there are too many records, you can search by **code** or search by **keyword**. 
+
+## 2. To-do list
+
+Commands: `a` add, `r` remove, `q` quit.
+
+A new item needs a date **(`YYYY-MM-DD`)**, a **description**, and **a class name**. Items are sorted and shown from the earliest date. An item whose date is today is printed in _red_ color. An item whose date is already past is removed and is not written back to the output file.
+
+If one day has several items, removal asks for the item number. 
+
+## 3. Timetable
+
+The weekly table uses seven days as columns. There are two type of cells. A course cell shows the course name. A personal task cell shows the task title. 
+
+If two items overlap, both stay in the cell and are shown in _red_ color.
+
+When a new course has added, the program will ask for the time, save it after showing the table:
+
+Input rules:
+- day: `0` Sunday through `6` Saturday
+- start and end time: `HH:MM`, and the end must be later than the start
+
+Menu:
+
+| Choice | Action |
+| --- | --- |
+| 1 | Add a personal task |
+| 2 | List courses and tasks |
+| 3 | Change a course time |
+| 0 | Exit |
+
+
+## 4. GEN subject suggestion
+
+Choose a college, course level, and language. Courses from the matched college will be selected. The program lists the matches and picks one of them at random. 
+The list can be saved to `gen_recommendations.txt`.
+
+## 5. Personal data overview
+
+Shows the course count, total credits, credits by term, and counts by status. A term below 12 credits or above 18 credits is marked. 
+Choosing `e` writes `overview_<username>.txt`. Choosing `q` returns to the main menu.
+
+## Record format
+
+Each record is one line. Fields are separated by `|`.
+
+
+    U|username|password
+    C|username|code|title|term|professor|status|remark
+    T|username|YYYY-MM-DD|thing|class_name
+    A|username|course_code|day|start-end
+    A|username|personal|title|day|start-end
+
+
+Note: `day` is `0` to `6`. 
+      A personal task uses `personal` in the course_code field.
+
+Example:
+
+
+    U|Kevin|12345qwert
+    C|Kevin|IT1020SEF|Computer Fundamental|2026Autumn|Danni|In Progress|no
+    A|Kevin|IT1020SEF|5|16:00-17:50
+    A|Kevin|personal|Group meeting|5|12:00-14:00
+    T|Kevin|2026-12-20|French presentation|Explore french culture
+
+
+## Saving
+
+`Course_info`, `to-do`, and `timetable` changes are written to `output.txt` when you leave the main menu with an input other than 1 to 5.  The output file contains the accounts, courses, to-do items, and time, and can be used as the next input file:
+
+    python3 prog.py output.txt xxx.txt    
+
+## Test case
+
+1. `python prog.py input.txt output.txt`.
+2. Select `2`, then log in as `Kevin` / `12345`.    (The account has already been created for testing)
+3. Select `1`, then `a`, and add a course information. 
+4. Select `2`, then `a`, and add a to-do item dated today. 
+5. Select `3`. Enter a day and time for the new added course. Add a personal task in the same day and overlapping time. The two names will both appear in red.
+6. Select `4` ,then select the tags, you will get program recommendation. 
+7. Select `5` and check the course count and credits. 
+8. Enter `q` at the main menu to save and exit.
+9. Run the program again with `output.txt` as the input file. The course_info, to-do item, and timetable times should still be there.
