@@ -124,6 +124,7 @@ def load_users():
     f.close()
 
 def read_todos(path):
+    #for func 2
     f = open(path)
     today = datetime.now().date()
     for line in f:
@@ -224,6 +225,7 @@ def courseinfo_function():
         clear_screen()
         courseinfo_function()
     elif ch == "s":
+        #contain two type of input
         string = input("Input course code or title: ")
         if len(string) >= 4 and string[-4].isdigit():     #distinguish the type of input
             tmp="cod"
@@ -298,7 +300,7 @@ def time_function():
             event_day = item["date"].date()
             line = str(event_day) + "\t\t" + item["thing"] + "\t\t" + item["class_name"]
             if event_day == today:
-                print("\033[91m" + line + "\033[0m")
+                print("\033[91m" + line + "\033[0m") #for the same day , make it red
             else:
                 print(line)
         print("-" * 50)
@@ -386,7 +388,7 @@ def timetable_function():
     tasks = []
 
     def cal_time(t):
-        #to compare the time
+        # compare the time
         hour,minute = t.split(":")
         return int(hour) * 60 + int(minute)
     
@@ -405,7 +407,7 @@ def timetable_function():
         return day, start, end
 
     def save3():
-        kept_old = []
+        kept_old = [] # save the other record first
         f = open(input_path,"r")
         for line in f:
             t = line.strip()
@@ -519,7 +521,7 @@ def timetable_function():
                             text = "\033[91m" + text + "\033[0m"    #red
                     else:
                         text = " " * col_width
-                    out += text
+                    out = out +text # combin
                 print(out)
 
     saved_courses = {}
