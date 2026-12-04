@@ -8,6 +8,7 @@ After login, a student can manage courses, a to-do list, and a weekly timetable,
 
 The program reads one input file and writes one output file. The output file has the same record format as the input file, so it can be used as the input file next time.
 
+The work is original. 
 
 ## Login
 
@@ -142,3 +143,28 @@ Example:
 7. Select `5` and check the course count and credits. 
 8. Enter `q` at the main menu to save and exit.
 9. Run the program again with `output.txt` as the input file. The course_info, to-do item, and timetable times should still be there.
+
+
+
+## Workflow
+WANG Ziwen 14635446
+Build up the overall code structure
+Feature 1 -> Course information `def courseinfo_function()`
+Design the input/output file and make functions to read/write data with them for every related features.
+Merge all the code and debug.
+Write the README.md file.
+
+Tse Tsz Chun 
+Design and establish the `login system`
+
+Li Jinghao
+Feature 2 -> To-do List `def time_function()`
+
+Chen Aiden
+Feature 3 -> Time table `def timetable_function()`
+
+Hu NokTung
+Feature 4 -> GEN subject suggestion `def gen_function()`
+
+Chu Long Siu Andy
+Feature 5 -> Personal data overview `def overview_function()`
