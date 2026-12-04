@@ -21,9 +21,15 @@ The program starts at the login menu.
 | 3 | Log out |
 | 4 | Exit |
 
-The accounts are kept in memory and written to the output file the next time the program saves. 
+This program is a simple login and logout system. 
+It displays a menu with four options: 「Create account」, 「Log in」, 「Log out」, and 「Exit」.
 
-Log in before using the study menu. If you leave without logging in, the program saves and exits.
+When the program starts, it reads the existing username and password saved in a text file named ‘users.txt’. When someone creates an account, the program will make sure the username does not already exists in the file and also that none of the fields is left empty and creates a new account and adds the file without deleting any existing account.
+
+For login, the user must type user name and password. If the user name entered correct the system will grant access.
+Logging out sets the login status to logged out. 
+
+The menu continues after logging in and out until the user opts to exit.
 
 Sample account in the supplied input file:
 
