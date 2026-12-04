@@ -147,7 +147,7 @@ Example:
 
 
 ## Workflow
-WANG Ziwen 14635446
+**WANG Ziwen 14635446**
 
 Build up the overall code structure
 
@@ -160,21 +160,26 @@ Merge all the code and debug.
 Write the README.md file.
 
 
-Tse Tsz Chun 
+**Tse Tsz Chun**
+
 Design and establish the `login system`
 
 
-Li Jinghao
+**Li Jinghao**
+
 Feature 2 -> To-do List `def time_function()`
 
 
-Chen Aiden
+**Chen Aiden**
+
 Feature 3 -> Time table `def timetable_function()`
 
 
-Hu NokTung
+**Hu NokTung**
+
 Feature 4 -> GEN subject suggestion `def gen_function()`
 
 
-Chu Long Siu Andy
+**Chu Long Siu Andy**
+
 Feature 5 -> Personal data overview `def overview_function()`
