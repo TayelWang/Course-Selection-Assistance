@@ -160,7 +160,7 @@ Merge all the code and debug.
 Write the README.md file.
 
 
-**Tse Tsz Chun**
+**Tse Tsz Chun 14103466**
 
 Design and establish the `login system`
 
@@ -170,16 +170,16 @@ Design and establish the `login system`
 Feature 2 -> To-do List `def time_function()`
 
 
-**Chen Aiden**
+**Chen Aiden 14635471**
 
 Feature 3 -> Time table `def timetable_function()`
 
 
-**Hu NokTung**
+**Hu NokTung 14623632**
 
 Feature 4 -> GEN subject suggestion `def gen_function()`
 
 
-**Chu Long Siu Andy**
+**Chu Long Siu Andy 13875014**
 
 Feature 5 -> Personal data overview `def overview_function()`
