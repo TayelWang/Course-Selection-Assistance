@@ -133,7 +133,7 @@ Example:
 
 ## Test case
 
-1. `python prog.py input.txt output.txt`.
+1. `python main.py input.txt output.txt`.
 2. Select `2`, then log in as `Kevin` / `12345`.    (The account has already been created for testing)
 3. Select `1`, then `a`, and add a course information. 
 4. Select `2`, then `a`, and add a to-do item dated today. 
