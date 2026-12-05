@@ -881,12 +881,12 @@ def gen_function():
                 preferred_lang = "ALL"
                 break
             else:
-                print("ERROR: Please enter 1, 2, 3, or 4.")
+                print("Please enter 1, 2, 3, or 4.")
 
         return user_college_key, user_college_name, preferred_level, preferred_lang
 
     def gen_course_intelligent_recommendation(user_college_key, user_college_name, preferred_level, preferred_lang):
-        """Recommend eligible GEN courses excluding the user's own college."""
+        #Recommend eligible GEN courses excluding the user's own college.
         recommended_list = []
 
         print("\n=====================================================================")
@@ -929,9 +929,9 @@ def gen_function():
 
     def save_recommendations_to_file(filename, user_college_name, recommended_list):
         """Write recommended GEN courses to a text file."""
-        fout = open(filename, 'w', encoding='utf-8')
+        fout = open(filename, 'w')
         fout.write("HKMU GEN Course Intelligent Recommendation Report\n")
-        fout.write("Student College: " + user_college_name + "\n")
+        fout.write("Student College: "+ user_college_name +"\n")
         fout.write("=====================================================================\n")
         for course_entry in recommended_list:
             fout.write(course_entry + "\n")
@@ -948,7 +948,7 @@ def gen_function():
             try:
                 option = int(input("Select an option (1 or 2): "))
             except ValueError:
-                print("ERROR: Invalid input. Please enter an integer (1 or 2).")
+                print("Invalid input. Please enter an integer (1 or 2).")
                 continue
 
             if option == 1:
@@ -963,7 +963,7 @@ def gen_function():
                 print("Program ends...")
                 break
             else:
-                print("ERROR: Please select option 1 or 2.")
+                print("Please select option 1 or 2.")
 
     main()
 
